@@ -2,6 +2,7 @@
 from flask import Flask, render_template, request, redirect
 from detector import SpamDetector
 import sqlite3
+import os
 from pathlib import Path
 import re
 from difflib import SequenceMatcher
@@ -10,7 +11,10 @@ app = Flask(__name__)
 
 detector = SpamDetector()
 
-DATABASE = str(Path(__file__).resolve().parent / "spamshield.db")
+if os.environ.get("VERCEL"):
+    DATABASE = "/tmp/spamshield.db"
+else:
+    DATABASE = str(Path(__file__).resolve().parent / "spamshield.db")
 
 # Known domains for basic lookalike checking
 TRUSTED_DOMAINS = [
